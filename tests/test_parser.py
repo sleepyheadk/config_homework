@@ -2,6 +2,11 @@
 from config_parser import parse
 
 
+def kinds(nodes):
+    """Возвращает типы узлов дерева разбора."""
+    return [node.data for node in nodes]
+
+
 def test_empty_text():
     """Пустой текст даёт пустое дерево."""
     assert parse("").children == []
@@ -26,7 +31,7 @@ def test_array():
     """Массив с разделителем «;»."""
     node = parse("[1.5; 2.5; 'a']").children[0]
     assert node.data == "array"
-    assert len(node.children) == 3
+    assert kinds(node.children) == ["number", "number", "string"]
 
 
 def test_empty_array():
@@ -39,8 +44,8 @@ def test_empty_array():
 def test_nested_array():
     """Вложенные массивы."""
     outer = parse("[[.1; .2]; 'a']").children[0]
-    assert outer.children[0].data == "array"
-    assert len(outer.children[0].children) == 2
+    assert kinds(outer.children) == ["array", "string"]
+    assert kinds(outer.children[0].children) == ["number", "number"]
 
 
 def test_let():
@@ -56,8 +61,7 @@ def test_expr():
     node = parse(".{+ x 1.0}.").children[0]
     assert node.data == "expr"
     assert node.children[0] == "+"
-    assert node.children[1].data == "name"
-    assert node.children[2].data == "number"
+    assert kinds(node.children[1:]) == ["name", "number"]
 
 
 def test_nested_expr():
@@ -71,16 +75,16 @@ def test_min_many_args():
     """min принимает несколько аргументов."""
     node = parse(".{min a b 3.0}.").children[0]
     assert node.children[0] == "min"
-    assert len(node.children) == 4
+    assert kinds(node.children[1:]) == ["name", "name", "number"]
 
 
 def test_expr_in_array_and_let():
     """Выражение внутри массива и в объявлении."""
     tree = parse("let b = .{- a .5}.\n[.{min a b}.; 'x']")
-    assert [c.data for c in tree.children] == ["let", "array"]
+    assert kinds(tree.children) == ["let", "array"]
 
 
 def test_several_statements():
     """Несколько конструкций подряд."""
     tree = parse("let a = 1.5\nlet b = .{+ a a}.\n'x'")
-    assert len(tree.children) == 3
+    assert kinds(tree.children) == ["let", "let", "string"]

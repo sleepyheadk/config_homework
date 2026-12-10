@@ -2,8 +2,11 @@
 import operator
 from decimal import Decimal
 
+
 BINARY_ARITY = 2
 OPERATIONS = {"+": operator.add, "-": operator.sub, "*": operator.mul}
+MIN_OPERATION = "min"
+LET_STATEMENT = "let"
 
 
 class ConfigError(Exception):
@@ -46,7 +49,7 @@ def expr_value(node, env):
     args = [value_of(child, env) for child in operands]
     if not all(isinstance(arg, Decimal) for arg in args):
         raise make_error(op, f"операция '{op}' применима только к числам")
-    if op == "min":
+    if op == MIN_OPERATION:
         return min(args)
     if len(args) != BINARY_ARITY:
         raise make_error(op, f"операция '{op}' требует двух операндов")
@@ -83,7 +86,7 @@ def evaluate(tree):
     env = {}
     result = []
     for node in tree.children:
-        if node.data == "let":
+        if node.data == LET_STATEMENT:
             declare(node, env)
         else:
             result.append(value_of(node, env))
