@@ -1,0 +1,18 @@
+# Служебные файлы Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Окружение и сборка
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Настройки редакторов
+.idea/
+.vscode/
+
+# Результат запуска по умолчанию
+out.xml
